@@ -1,44 +1,60 @@
 # DevDaily Toolkit
 
-DevDaily Toolkit is a local first workspace for everyday developer tasks. Eighteen utilities share one searchable directory, command palette, and consistent dark first interface. All tool processing happens in the browser.
+DevDaily Toolkit is a local first workspace for everyday developer tasks. Its 28 utilities share a searchable directory, command palette, persistent favorites, and a cohesive dark first interface. Payloads and files are processed in the browser.
 
 ## Utilities
+
+### Everyday toolkit
 
 - Text analysis with character, word, sentence, paragraph, line, and reading-time counts
 - JSON format, minify, validate, and parse error feedback
 - Secure random password generation and a basic strength estimate
 - Unicode-safe Base64 and URL conversion
 - UUID v4 generation in batches
-- HEX, RGB, and HSL color conversion with a live preview
+- HEX, RGB, and HSL color conversion with live preview
 - Unix timestamp and date conversion with local, UTC, and ISO output
-- Markdown editing with live preview
-- Eight common text case transformations
-- HTML formatter and minifier
-- CSS formatter and minifier
+- Markdown editor with live preview and eight case transformations
+- HTML and CSS formatter/minifiers
 - Conservative JavaScript whitespace and comment minifier (does not rename variables or optimize code)
-- Live regular expression tester
-- Line based text diff checker
+- Live regex tester and line based text diff checker
 - JWT header and payload decoder (does not verify signatures or claims)
-- HTML entity encoder and decoder
-- Binary, decimal, octal, and hexadecimal number conversion
+- HTML entity converter and binary/decimal/octal/hexadecimal base converter
+
+### New utilities
+
+- **SQL formatter:** SQL keyword formatting and whitespace minification; quoted values and comments are preserved. It checks unterminated quotes/comments and unbalanced parentheses. It is a formatter, not a database-specific semantic query validator.
+- **Cron expression generator:** Standard five-field cron validation, presets, field inputs, and upcoming runs calculated with `cron-parser`. Results use UTC. Month and weekday names and nonstandard cron extensions are not accepted.
+- **HTTP status explorer:** Searchable reference of common informational, success, redirection, client error, and server error response codes with descriptions and examples.
+- **Markdown table generator:** Editable cells, dynamic rows and columns, alignment, escaped pipes, and live output/preview.
+- **SVG optimizer:** Removes scripts, event handlers, embedded documents, external resource references, stylesheets, animations, comments, and metadata before preview. Removing styles or animation can change appearance. External SVG resources are intentionally not retained.
+- **Chmod calculator:** Numeric and symbolic conversion for standard owner/group/other permissions only. Special permission bits are unsupported.
+- **Mock JSON generator:** Fictional users, products, orders, and employee presets plus custom nested JSON shapes. An explicit seed makes output reproducible; blank seed generates fresh values. Names, phone numbers, email domains, and addresses are fictional examples.
+- **Data URI generator:** Local PNG, JPEG, GIF, WebP, and SVG conversion up to 5 MB. SVG previews use sanitized markup. Data URIs are generated as Base64 text.
+- **Webhook payload viewer:** Local inspection of JSON and plain text payloads up to 2 MB. It is not a live receiver and does not log payloads.
+- **JSON Schema validator:** Ajv-backed Draft 7 validation for JSON data and schemas, including the common type, object, array, enum/const, string, and numeric constraints. Remote schema references and custom formats are not configured.
 
 ## Workspace features
 
 - Global command palette with `⌘/Ctrl + K`
 - Category filters and pinned utilities
-- Recent tools and local visit counts
-- Tool history with timestamps
+- Timestamped recent tools, local visit counts, and tool history
 - Saved snippets
 - Customizable dashboard sections
 - Light and dark themes
 - Export and import of local preferences and activity
 - Clipboard feedback
 
-User preferences, snippets, and activity stay in the current browser's local storage unless exported by the user.
+Local settings, snippets, and activity stay in browser storage unless explicitly exported.
 
-## Technology
+## Technology and dependencies
 
-Vite, modern JavaScript ES modules, HTML, and CSS. No UI framework or runtime dependencies. Development checks use ESLint, Prettier, Node's built in test runner, and Playwright.
+The application uses Vite, vanilla JavaScript ES modules, HTML, and CSS. It has no UI framework. Runtime dependencies for the new parsing features are:
+
+- `sql-formatter` for token-aware SQL formatting
+- `cron-parser` for cron validation and real UTC occurrence calculation
+- `ajv` for JSON Schema Draft 7 validation
+
+Development checks use ESLint, Prettier, Node's built in test runner, and Playwright.
 
 ## Getting started
 
@@ -57,7 +73,7 @@ npm run test:e2e
 npm run build
 ```
 
-Playwright requires its Chromium browser once per machine:
+Playwright requires Chromium once per machine:
 
 ```sh
 npx playwright install chromium
@@ -66,15 +82,19 @@ npx playwright install chromium
 ## Project structure
 
 ```text
-src/logic.js              Shared metadata and original utility logic
-src/advanced.js           Formatting, diff, regex, JWT, and base conversion logic
-src/main.js               Application shell, workspaces, and interactions
-src/style.css             Design system, components, and responsive layouts
- tests/logic.test.js       Original utility unit tests
- tests/advanced.test.js    Expanded utility unit tests
-e2e/toolkit.spec.js       Browser interaction and responsive smoke tests
-playwright.config.js       Local test server and browser configuration
-eslint.config.js          JavaScript quality checks
+src/logic.js                 Utility registry and shared original utility logic
+src/advanced.js              Original formatter, diff, regex, JWT, and base logic
+src/workspaces.js            Original utility workspace templates
+src/expansion/workspaces.js  Ten new utility workspace templates
+src/expansion/controller.js  Interactions for the new utility workspaces
+src/expansion/developer.js   HTTP, tables, chmod, mock data, files, webhook, SVG logic
+src/expansion/sql.js         SQL formatting and lexical validation
+src/expansion/cron.js        Cron validation and occurrence calculation
+src/expansion/schema.js      Draft 7 JSON Schema validation
+src/style.css                Existing application styles
+src/expansion.css            Responsive styles for the new workspaces
+tests/                       Node unit tests for utility logic
+e2e/                         Playwright interaction, security, and responsive checks
 ```
 
 ## Screenshots
@@ -83,4 +103,4 @@ Run `npm run dev` to view the dashboard and utility workspaces locally. Screensh
 
 ## Contributing
 
-Keep calculations and transformations in `src/logic.js` or `src/advanced.js`, add regression tests for utility behavior, and use the shared workspace patterns and design tokens for interface changes. Run the full checks above before submitting changes.
+Keep calculations and transformations in focused modules under `src/expansion/`, add regression tests for utility behavior, and reuse the existing workspace patterns and design tokens. Run the full checks above before submitting changes.
