@@ -1,3 +1,5 @@
+import { inject } from '@vercel/analytics';
+
 import {
   tools,
   analyzeText,
@@ -24,6 +26,8 @@ import { renderExpansionWorkspace } from './expansion/workspaces.js';
 import { bindExpansion } from './expansion/controller.js';
 import './expansion.css';
 import './style.css';
+
+inject();
 const $ = (s) => document.querySelector(s),
   esc = (s) =>
     String(s).replace(
