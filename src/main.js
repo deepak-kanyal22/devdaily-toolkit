@@ -20,6 +20,9 @@ import {
   convertBase,
 } from './advanced.js';
 import { workspace } from './workspaces.js';
+import { renderExpansionWorkspace } from './expansion/workspaces.js';
+import { bindExpansion } from './expansion/controller.js';
+import './expansion.css';
 import './style.css';
 const $ = (s) => document.querySelector(s),
   esc = (s) =>
@@ -145,7 +148,7 @@ function render() {
               ? snippetsPage()
               : active === 'settings'
                 ? settingsPage()
-                : workspace(active, favorites, icon);
+                : renderExpansionWorkspace(active, favorites) || workspace(active, favorites, icon);
   if (active === 'home') {
     if (!dashboardSections.includes('recent'))
       page = page.replace(/<section class="recent-panel">[\s\S]*?<\/section>/, '');
@@ -731,6 +734,7 @@ function bind() {
     };
   }
   if ($('#case-input')) $('#case-input').oninput = updateCase;
+  bindExpansion(active);
 }
 function openSearch() {
   $('#search-modal').classList.add('open');

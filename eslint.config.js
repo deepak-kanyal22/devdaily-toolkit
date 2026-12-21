@@ -15,6 +15,8 @@ export default [
           'crypto',
           'TextEncoder',
           'TextDecoder',
+          'DOMParser',
+          'XMLSerializer',
           'Uint8Array',
           'Uint16Array',
           'Blob',
