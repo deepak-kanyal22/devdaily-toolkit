@@ -14,6 +14,10 @@ import {
 test('HTML formatter indents nested markup and minifies', () => {
   assert.match(formatMarkup('<main><p>Hi</p></main>'), /\n  <p>\n/);
   assert.equal(formatMarkup('<p> Hi </p>', true), '<p>Hi</p>');
+  assert.equal(
+    formatMarkup('<span>a</span> <span>b</span>', true),
+    '<span>a</span> <span>b</span>',
+  );
 });
 test('CSS formatter respects strings and compacts declarations', () => {
   assert.equal(formatStylesheet('.a { color: red; }', true), '.a{color:red}');
@@ -25,6 +29,10 @@ test('JavaScript minifier retains strings and removes comments', () => {
     'const label="a  b";const n=1+2;',
   );
   assert.throws(() => minifyJavaScript("const a = 'unterminated"));
+  assert.equal(
+    minifyJavaScript('const pattern = /https?:\\/\\/[^ ]+/gi;'),
+    'const pattern=/https?:\\/\\/[^ ]+/gi;',
+  );
 });
 test('regex tester reports matches and invalid patterns', () => {
   assert.deepEqual(
@@ -50,4 +58,5 @@ test('base converter handles large integers and validates input', () => {
   assert.equal(convertBase('FF', 16, 10), '255');
   assert.equal(convertBase('11111111111111111111111111111111', 2, 16), 'FFFFFFFF');
   assert.throws(() => convertBase('102', 2, 10));
+  assert.equal(convertBase('-FF', 16, 10), '-255');
 });

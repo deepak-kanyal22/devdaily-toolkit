@@ -27,7 +27,11 @@ export function formatMarkup(source, compact = false) {
   let depth = 0;
   const lines = [];
   for (const raw of tokens) {
-    const token = raw.trim();
+    const token = compact
+      ? /^\s+$/.test(raw)
+        ? ' '
+        : raw.replace(/\s+/g, ' ').trim()
+      : raw.trim();
     if (!token) continue;
     const closing = /^<\//.test(token);
     const tagName = token.match(/^<\/?([\w:-]+)/)?.[1]?.toLowerCase();
@@ -126,6 +130,26 @@ export function formatStylesheet(source, compact = false) {
   return compact ? result.trim().replace(/;}/g, '}') : result.trim();
 }
 
+function canStartRegex(output) {
+  const trimmed = output.trimEnd();
+  const last = trimmed.at(-1) || '';
+  if (!last || '([{,:;=!?&|+*%^~<>-'.includes(last)) return true;
+  const word = trimmed.match(/[\w$]+$/)?.[0];
+  return [
+    'return',
+    'throw',
+    'case',
+    'delete',
+    'void',
+    'typeof',
+    'instanceof',
+    'in',
+    'of',
+    'yield',
+    'await',
+  ].includes(word);
+}
+
 export function minifyJavaScript(source) {
   let output = '';
   let quote = '';
@@ -168,6 +192,30 @@ export function minifyJavaScript(source) {
       while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) i += 1;
       i += 1;
       pendingSpace = true;
+      continue;
+    }
+    if (char === '/' && canStartRegex(output)) {
+      let end = i + 1;
+      let inClass = false;
+      let closed = false;
+      for (; end < source.length; end += 1) {
+        if (source[end] === '\\') {
+          end += 1;
+          continue;
+        }
+        if (source[end] === '[') inClass = true;
+        else if (source[end] === ']') inClass = false;
+        else if (source[end] === '/' && !inClass) {
+          closed = true;
+          break;
+        } else if (source[end] === '\n') break;
+      }
+      if (!closed) throw new Error('Input contains an unterminated regular expression literal.');
+      if (pendingSpace && /[\w$]/.test(output.at(-1) || '')) output += ' ';
+      pendingSpace = false;
+      while (/[a-z]/i.test(source[end + 1] || '')) end += 1;
+      output += source.slice(i, end + 1);
+      i = end;
       continue;
     }
     if (/\s/.test(char)) {
@@ -233,8 +281,8 @@ export function diffLines(left, right) {
 
 export function decodeJwt(token) {
   const parts = token.trim().split('.');
-  if (parts.length !== 3 || parts.some((part) => !part))
-    throw new Error('A JWT must contain three non-empty dot-separated parts.');
+  if (parts.length !== 3 || !parts[0] || !parts[1])
+    throw new Error('A JWT must contain a header, payload, and signature segment.');
   const decodePart = (part, label) => {
     try {
       const normalized = part.replace(/-/g, '+').replace(/_/g, '/');
@@ -273,7 +321,10 @@ export function decodeHtmlEntities(text) {
 export function convertBase(value, from, to) {
   const sourceBase = Number(from);
   const targetBase = Number(to);
-  const input = value.trim().replace(/^0(?=[box])/i, '');
+  let input = value.trim();
+  const negative = input.startsWith('-');
+  if (negative) input = input.slice(1);
+  input = input.replace(/^0(?=[box])/i, '');
   if (!input) throw new Error('Enter a number to convert.');
   const valid = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^\d+$/, 16: /^[\da-f]+$/i };
   if (!valid[sourceBase]?.test(input))
@@ -283,7 +334,7 @@ export function convertBase(value, from, to) {
     const code = digit >= 'a' ? digit.charCodeAt(0) - 87 : Number(digit);
     number = number * BigInt(sourceBase) + BigInt(code);
   }
-  return number.toString(targetBase).toUpperCase();
+  return `${negative ? '-' : ''}${number.toString(targetBase).toUpperCase()}`;
 }
 
 export function encodeBase64UrlJson(value) {
