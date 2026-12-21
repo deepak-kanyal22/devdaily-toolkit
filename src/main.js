@@ -22,8 +22,12 @@ import {
 import { workspace } from './workspaces.js';
 import { renderExpansionWorkspace } from './expansion/workspaces.js';
 import { bindExpansion } from './expansion/controller.js';
+import { inject } from '@vercel/analytics';
 import './expansion.css';
 import './style.css';
+
+// Initialize Vercel Web Analytics
+inject();
 const $ = (s) => document.querySelector(s),
   esc = (s) =>
     String(s).replace(
